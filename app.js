@@ -1,43 +1,44 @@
-const sky = document.getElementById("sky");
-const fog = document.getElementById("fog");
-const hourLine = document.getElementById("hourLine");
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+const line = document.getElementById("line");
 const when = document.getElementById("when");
-const hint = document.getElementById("hint");
-const lamp = document.getElementById("lamp");
-const skyCtx = sky.getContext("2d");
-const fogCtx = fog.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const stars = Array.from({ length: 70 }, (_, index) => ({
+const stars = Array.from({ length: 90 }, (_, index) => ({
   x: ((index * 47) % 100) / 100,
-  y: ((index * 29) % 62) / 100,
-  r: 0.6 + (index % 3) * 0.4,
+  y: ((index * 29) % 78) / 100,
+  r: 0.7 + (index % 3) * 0.45,
 }));
 
 let width = 0;
 let height = 0;
-let drawing = false;
-let idleTimer = 0;
+let pointerX = 0.5;
+let pointerY = 0.5;
+let shiftX = 0;
+let shiftY = 0;
+let skyShiftX = 0;
+let skyShiftY = 0;
+const falling = [];
 
 function seoulParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Seoul",
-    year: "numeric",
+    weekday: "long",
     month: "numeric",
     day: "numeric",
-    weekday: "long",
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
     hourCycle: "h23",
   }).formatToParts(date);
   const read = (type) => parts.find((part) => part.type === type).value;
   return {
-    year: read("year"),
+    weekday: read("weekday"),
     month: Number(read("month")),
     day: Number(read("day")),
-    weekday: read("weekday"),
     hour: Number(read("hour")),
     minute: Number(read("minute")),
+    second: Number(read("second")),
   };
 }
 
@@ -53,14 +54,24 @@ function weekdayKo(name) {
   }[name] || name;
 }
 
+function glyphFor(hour) {
+  if (hour < 5) return "별";
+  if (hour < 8) return "빛";
+  if (hour < 11) return "창";
+  if (hour < 16) return "해";
+  if (hour < 19) return "길";
+  if (hour < 21) return "붉";
+  return "달";
+}
+
 function sentence(hour) {
-  if (hour < 5) return "창밖이 아직 이름을 갖기 전입니다.";
-  if (hour < 8) return "빛이 창틀에 먼저 닿습니다.";
-  if (hour < 11) return "아침이 방 안까지 들어왔습니다.";
-  if (hour < 15) return "그림자가 가장 짧아지는 때입니다.";
-  if (hour < 18) return "오후가 천천히 기울고 있습니다.";
-  if (hour < 20) return "창이 방보다 먼저 어두워집니다.";
-  return "별이 창틀에 걸립니다.";
+  if (hour < 5) return "아직 이름을 갖기 전의 시간입니다.";
+  if (hour < 8) return "빛이 글자 안에 먼저 들어옵니다.";
+  if (hour < 11) return "아침이 글자 안까지 들어왔습니다.";
+  if (hour < 16) return "그림자가 가장 짧아지는 때입니다.";
+  if (hour < 19) return "오후가 천천히 기울고 있습니다.";
+  if (hour < 21) return "글자가 방보다 먼저 어두워집니다.";
+  return "별이 글자 안에 걸립니다.";
 }
 
 function mix(a, b, t) {
@@ -91,156 +102,159 @@ function skyColors(hourFloat) {
 }
 
 function resize() {
-  const rect = sky.getBoundingClientRect();
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  width = Math.max(1, Math.floor(rect.width));
-  height = Math.max(1, Math.floor(rect.height));
-  for (const canvas of [sky, fog]) {
-    canvas.width = Math.floor(width * ratio);
-    canvas.height = Math.floor(height * ratio);
-  }
-  skyCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  fogCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = Math.floor(width * ratio);
+  canvas.height = Math.floor(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 }
 
-function drawSky(now) {
-  const parts = seoulParts(now);
-  const hourFloat = parts.hour + parts.minute / 60;
+function cloud(x, y, scale, night) {
+  ctx.fillStyle = night ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.42)";
+  ctx.beginPath();
+  ctx.ellipse(x, y, 70 * scale, 22 * scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 40 * scale, y + 4, 48 * scale, 18 * scale, 0, 0, Math.PI * 2);
+  ctx.ellipse(x - 36 * scale, y + 6, 40 * scale, 16 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawSky(now, hourFloat) {
   const colors = skyColors(hourFloat);
-  const gradient = skyCtx.createLinearGradient(0, 0, 0, height);
+  const gradient = ctx.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, rgb(colors.top));
   gradient.addColorStop(1, rgb(colors.bottom));
-  skyCtx.fillStyle = gradient;
-  skyCtx.fillRect(0, 0, width, height);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-40, -40, width + 80, height + 80);
 
   const night = hourFloat < 6 || hourFloat >= 19.5;
   if (night) {
-    skyCtx.fillStyle = "rgba(255, 248, 230, 0.9)";
+    ctx.fillStyle = "rgba(255, 248, 230, 0.95)";
     for (const star of stars) {
-      skyCtx.beginPath();
-      skyCtx.arc(star.x * width, star.y * height, star.r, 0, Math.PI * 2);
-      skyCtx.fill();
+      ctx.beginPath();
+      ctx.arc(star.x * width + skyShiftX, star.y * height + skyShiftY, star.r, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
   const day = hourFloat >= 6 && hourFloat < 19;
   const travel = day ? (hourFloat - 6) / 13 : ((hourFloat + 5) % 24) / 11;
-  const orbX = width * (0.12 + travel * 0.76);
-  const orbY = height * (0.62 - Math.sin(Math.min(1, Math.max(0, travel)) * Math.PI) * 0.42);
+  const orbX = width * (0.18 + travel * 0.64) + skyShiftX;
+  const orbY = height * (0.42 - Math.sin(Math.min(1, Math.max(0, travel)) * Math.PI) * 0.22) + skyShiftY;
   if (day) {
-    const glow = skyCtx.createRadialGradient(orbX, orbY, 8, orbX, orbY, 90);
+    const glow = ctx.createRadialGradient(orbX, orbY, 10, orbX, orbY, 160);
     glow.addColorStop(0, "rgba(255, 236, 180, 0.95)");
     glow.addColorStop(1, "rgba(255, 236, 180, 0)");
-    skyCtx.fillStyle = glow;
-    skyCtx.beginPath();
-    skyCtx.arc(orbX, orbY, 90, 0, Math.PI * 2);
-    skyCtx.fill();
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, 160, 0, Math.PI * 2);
+    ctx.fill();
   }
-  skyCtx.beginPath();
-  skyCtx.fillStyle = day ? "#ffe7b0" : "#f4efe2";
-  skyCtx.arc(orbX, orbY, day ? 26 : 18, 0, Math.PI * 2);
-  skyCtx.fill();
+  ctx.beginPath();
+  ctx.fillStyle = day ? "#ffe7b0" : "#f4efe2";
+  ctx.arc(orbX, orbY, day ? 34 : 22, 0, Math.PI * 2);
+  ctx.fill();
   if (!day) {
-    skyCtx.fillStyle = rgb(colors.top);
-    skyCtx.beginPath();
-    skyCtx.arc(orbX + 7, orbY - 3, 14, 0, Math.PI * 2);
-    skyCtx.fill();
+    ctx.fillStyle = rgb(colors.top);
+    ctx.beginPath();
+    ctx.arc(orbX + 8, orbY - 4, 16, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   if (!reduceMotion) {
-    const drift = (now.getTime() / 40) % (width + 180);
-    skyCtx.fillStyle = night ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.28)";
-    cloud(drift - 120, height * 0.22, 1);
-    cloud((drift * 0.6 + 180) % (width + 220) - 80, height * 0.34, 0.75);
+    const drift = (now.getTime() / 28) % (width + 260);
+    cloud(drift - 160 + skyShiftX, height * 0.28 + skyShiftY, 1.15, night);
+    cloud((drift * 0.55 + 240) % (width + 280) - 100 + skyShiftX, height * 0.4 + skyShiftY, 0.8, night);
   }
 
-  skyCtx.fillStyle = "rgba(36, 48, 42, 0.55)";
-  skyCtx.beginPath();
-  skyCtx.moveTo(0, height * 0.78);
-  skyCtx.quadraticCurveTo(width * 0.25, height * 0.7, width * 0.5, height * 0.76);
-  skyCtx.quadraticCurveTo(width * 0.78, height * 0.84, width, height * 0.74);
-  skyCtx.lineTo(width, height);
-  skyCtx.lineTo(0, height);
-  skyCtx.fill();
+  ctx.fillStyle = "rgba(28, 40, 36, 0.62)";
+  ctx.beginPath();
+  ctx.moveTo(-20, height * 0.72 + skyShiftY);
+  ctx.quadraticCurveTo(width * 0.28, height * 0.64 + skyShiftY, width * 0.52, height * 0.73 + skyShiftY);
+  ctx.quadraticCurveTo(width * 0.8, height * 0.84 + skyShiftY, width + 20, height * 0.7 + skyShiftY);
+  ctx.lineTo(width + 20, height + 20);
+  ctx.lineTo(-20, height + 20);
+  ctx.fill();
 }
 
-function cloud(x, y, scale) {
-  skyCtx.beginPath();
-  skyCtx.ellipse(x, y, 46 * scale, 16 * scale, 0, 0, Math.PI * 2);
-  skyCtx.ellipse(x + 28 * scale, y + 2, 34 * scale, 14 * scale, 0, 0, Math.PI * 2);
-  skyCtx.ellipse(x - 26 * scale, y + 4, 28 * scale, 12 * scale, 0, 0, Math.PI * 2);
-  skyCtx.fill();
+function glyphSize() {
+  return Math.min(width * 0.78, height * 0.72);
 }
 
-function fadeFog() {
-  fogCtx.save();
-  fogCtx.globalCompositeOperation = "destination-out";
-  fogCtx.fillStyle = "rgba(0, 0, 0, 0.012)";
-  fogCtx.fillRect(0, 0, width, height);
-  fogCtx.restore();
-}
+function paint(now) {
+  const parts = seoulParts(now);
+  const hourFloat = parts.hour + parts.minute / 60 + parts.second / 3600;
+  const glyph = glyphFor(parts.hour);
+  document.title = glyph;
 
-function paintFog(event) {
-  const rect = fog.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
-  fogCtx.fillStyle = "rgba(236, 244, 248, 0.16)";
-  fogCtx.beginPath();
-  fogCtx.arc(x, y, 16, 0, Math.PI * 2);
-  fogCtx.fill();
-}
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+  drawSky(now, hourFloat);
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.fillStyle = "#fff";
+  ctx.font = `700 ${glyphSize()}px "Gowun Batang", Batang, serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(glyph, width / 2 + shiftX, height * 0.46 + shiftY);
+  ctx.restore();
 
-function writeOnGlass(text) {
-  fogCtx.save();
-  fogCtx.fillStyle = "rgba(244, 250, 252, 0.72)";
-  fogCtx.font = "28px 'Gowun Batang', Batang, serif";
-  fogCtx.textAlign = "center";
-  fogCtx.fillText(text, width / 2, height * 0.42);
-  fogCtx.restore();
+  ctx.font = `700 ${glyphSize()}px "Gowun Batang", Batang, serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = Math.max(1.5, width / 700);
+  ctx.strokeStyle = "rgba(243, 234, 220, 0.42)";
+  ctx.strokeText(glyph, width / 2 + shiftX, height * 0.46 + shiftY);
+
+  for (let index = falling.length - 1; index >= 0; index -= 1) {
+    const drop = falling[index];
+    drop.y += drop.speed;
+    drop.life -= 0.012;
+    if (drop.life <= 0 || drop.y > height + 40) {
+      falling.splice(index, 1);
+      continue;
+    }
+    ctx.globalAlpha = Math.max(0, drop.life);
+    ctx.fillStyle = "#f3eadc";
+    ctx.font = "28px 'Gowun Batang', Batang, serif";
+    ctx.fillText(drop.text, drop.x, drop.y);
+    ctx.globalAlpha = 1;
+  }
+
+  line.textContent = sentence(parts.hour);
+  when.textContent = `${parts.month}월 ${parts.day}일 ${weekdayKo(parts.weekday)} · ${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}:${String(parts.second).padStart(2, "0")}`;
 }
 
 function tick() {
-  const now = new Date();
-  const parts = seoulParts(now);
-  hourLine.textContent = sentence(parts.hour);
-  when.textContent = `${parts.month}월 ${parts.day}일 ${weekdayKo(parts.weekday)} · ${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`;
-  drawSky(now);
-  if (!reduceMotion) fadeFog();
+  const targetX = reduceMotion ? 0 : (pointerX - 0.5) * 28;
+  const targetY = reduceMotion ? 0 : (pointerY - 0.5) * 18;
+  shiftX += (targetX - shiftX) * 0.08;
+  shiftY += (targetY - shiftY) * 0.08;
+  skyShiftX += (-targetX * 1.6 - skyShiftX) * 0.08;
+  skyShiftY += (-targetY * 1.6 - skyShiftY) * 0.08;
+  paint(new Date());
   requestAnimationFrame(tick);
 }
 
-function bindCurtain(button) {
-  button.addEventListener("click", () => {
-    button.classList.toggle("open");
+window.addEventListener("pointermove", (event) => {
+  pointerX = event.clientX / width;
+  pointerY = event.clientY / height;
+});
+
+window.addEventListener("pointerdown", (event) => {
+  if (event.target instanceof Element && event.target.closest("a")) return;
+  const parts = seoulParts();
+  falling.push({
+    x: event.clientX,
+    y: event.clientY,
+    text: String(parts.second).padStart(2, "0"),
+    speed: reduceMotion ? 0 : 1.4 + Math.random() * 1.2,
+    life: 1,
   });
-}
-
-bindCurtain(document.getElementById("curtainLeft"));
-bindCurtain(document.getElementById("curtainRight"));
-
-lamp.addEventListener("click", () => {
-  const on = lamp.getAttribute("aria-pressed") !== "true";
-  lamp.setAttribute("aria-pressed", on ? "true" : "false");
-  document.body.classList.toggle("lamp-off", !on);
-});
-
-fog.addEventListener("pointerdown", (event) => {
-  drawing = true;
-  fog.setPointerCapture(event.pointerId);
-  paintFog(event);
-});
-fog.addEventListener("pointermove", (event) => {
-  if (drawing) paintFog(event);
-});
-fog.addEventListener("pointerup", () => {
-  drawing = false;
 });
 
 window.addEventListener("resize", resize);
-resize();
-tick();
 
-idleTimer = window.setTimeout(() => {
-  writeOnGlass("오래 서 계셨네요.");
-  hint.textContent = "유리에 남은 글씨는 잠시 뒤 사라집니다.";
-}, 22000);
+document.fonts.ready.then(() => {
+  resize();
+  tick();
+});
