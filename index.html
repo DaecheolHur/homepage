@@ -3,43 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="한 시간의 하늘 안에 글자가 서 있는 페이지입니다.">
+<meta name="description" content="빛이 갈라지며 열리는 홈페이지입니다.">
 <title>지금</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=4">
 </head>
-<body>
+<body class="intro">
 <canvas id="stage" aria-hidden="true"></canvas>
-<main>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<section class="opening" id="opening" aria-label="개막">
+  <p class="slash" aria-hidden="true"></p>
+  <h1>지금</h1>
+  <p class="skip">화면을 누르면 바로 열립니다</p>
+</section>
+<main id="scene">
   <p class="eyebrow">지금</p>
-  <h1 id="line">그림자가 가장 짧아지는 때입니다.</h1>
+  <h2 id="line">빛이 먼저 도착합니다.</h2>
   <p id="when"></p>
-  <nav class="doors" aria-label="다른 페이지">
-    <a class="door" href="https://daecheolhur.github.io/news/">
-      <span class="mark paper" aria-hidden="true"></span>
-      <span>소식</span>
-    </a>
-    <a class="door" href="https://daecheolhur.github.io/ai-chat/">
-      <span class="mark radio" aria-hidden="true"></span>
-      <span>대화</span>
-    </a>
-    <a class="door" href="https://daecheolhur.github.io/mystery/">
-      <span class="mark note" aria-hidden="true"></span>
-      <span>추리</span>
-    </a>
-    <a class="door" href="https://daecheolhur.github.io/tools/">
-      <span class="mark box" aria-hidden="true"></span>
-      <span>도구</span>
-    </a>
-    <a class="door" href="https://daecheolhur.github.io/jobs/">
-      <span class="mark letter" aria-hidden="true"></span>
-      <span>채용</span>
-    </a>
+  <nav aria-label="다른 페이지">
+    <a href="https://daecheolhur.github.io/news/"><span>01</span>소식</a>
+    <a href="https://daecheolhur.github.io/ai-chat/"><span>02</span>대화</a>
+    <a href="https://daecheolhur.github.io/mystery/"><span>03</span>추리</a>
+    <a href="https://daecheolhur.github.io/tools/"><span>04</span>도구</a>
+    <a href="https://daecheolhur.github.io/jobs/"><span>05</span>채용</a>
   </nav>
-  <p class="hint">고리 위의 점을 붙잡아 초를 옮겨 보세요. 손을 떼면 지금으로 돌아옵니다.</p>
 </main>
-<script src="./app.js"></script>
+<script src="./app.js?v=4"></script>
 </body>
 </html>
