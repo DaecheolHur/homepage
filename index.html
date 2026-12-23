@@ -3,33 +3,168 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="빛이 갈라지며 열리는 홈페이지입니다.">
-<title>지금</title>
+<meta name="description" content="국제우주정거장과 NASA가 찍은 오로라, 은하수, 지구, 태양계의 실제 사진과 영상입니다.">
+<title>지구 위의 밤</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=5">
 </head>
-<body class="intro">
-<canvas id="stage" aria-hidden="true"></canvas>
-<div class="flash" id="flash" aria-hidden="true"></div>
-<section class="opening" id="opening" aria-label="개막">
-  <p class="slash" aria-hidden="true"></p>
-  <h1>지금</h1>
-  <p class="skip">화면을 누르면 바로 열립니다</p>
-</section>
-<main id="scene">
-  <p class="eyebrow">지금</p>
-  <h2 id="line">빛이 먼저 도착합니다.</h2>
-  <p id="when"></p>
-  <nav aria-label="다른 페이지">
-    <a href="https://daecheolhur.github.io/news/"><span>01</span>소식</a>
-    <a href="https://daecheolhur.github.io/ai-chat/"><span>02</span>대화</a>
-    <a href="https://daecheolhur.github.io/mystery/"><span>03</span>추리</a>
-    <a href="https://daecheolhur.github.io/tools/"><span>04</span>도구</a>
-    <a href="https://daecheolhur.github.io/jobs/"><span>05</span>채용</a>
+<body>
+<header class="bar">
+  <a class="brand" href="#top">지구 위의 밤</a>
+  <nav aria-label="장면">
+    <a href="#aurora">오로라</a>
+    <a href="#galaxy">은하수</a>
+    <a href="#earth">지구</a>
+    <a href="#solar">태양계</a>
   </nav>
+</header>
+
+<main>
+  <section class="scene cover" id="top">
+    <video muted loop playsinline preload="metadata" poster="./media/aurora-poster.jpg" data-autoplay>
+      <source src="./media/aurora.mp4" type="video/mp4">
+    </video>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">실제 촬영</p>
+      <h1>지구 위의 밤</h1>
+      <p>국제우주정거장에서 찍은 오로라 영상입니다. 아래로 스크롤하면 은하수와 태양계가 이어집니다.</p>
+    </div>
+  </section>
+
+  <section class="scene cover" id="aurora">
+    <img src="./media/aurora.jpg" alt="국제우주정거장 아래에서 초록빛과 붉은빛으로 빛나는 오로라">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">오로라</p>
+      <h2>대기 위의 빛</h2>
+      <p>태양에서 날아온 입자가 지구 대기와 만나 초록빛과 붉은빛으로 보입니다.</p>
+    </div>
+  </section>
+
+  <section class="scene cover">
+    <img src="./media/aurora-cities.jpg" alt="밤의 도시 불빛 위로 이어진 오로라">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">오로라</p>
+      <h2>도시 불빛 위의 밤</h2>
+      <p>도시의 불빛 위로 오로라가 지구의 가장자리를 따라 이어집니다.</p>
+    </div>
+  </section>
+
+  <section class="scene cover" id="galaxy">
+    <video muted loop playsinline preload="metadata" poster="./media/milkyway-poster.jpg" data-autoplay>
+      <source src="./media/milkyway.mp4" type="video/mp4">
+    </video>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">우리은하</p>
+      <h2>안에서 본 은하</h2>
+      <p>우리는 은하 안에 있어서, 우리은하는 하늘의 넓은 별빛 띠로 보입니다.</p>
+    </div>
+  </section>
+
+  <section class="scene cover">
+    <img src="./media/milkyway.jpg" alt="지구 대기광 위로 펼쳐진 은하수">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">은하수</p>
+      <h2>대기광 너머의 별</h2>
+      <p>지구 대기 위의 붉은 빛 너머로 은하수가 펼쳐집니다.</p>
+    </div>
+  </section>
+
+  <section class="scene cover">
+    <img src="./media/milkyway-moon.jpg" alt="밝은 달빛과 함께 보이는 은하수">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">은하수</p>
+      <h2>달빛 옆의 은하수</h2>
+      <p>밝은 달빛 옆에서도 은하수의 별들이 하늘에 남아 있습니다.</p>
+    </div>
+  </section>
+
+  <section class="scene cover" id="earth">
+    <video muted loop playsinline preload="metadata" poster="./media/earth-poster.jpg" data-autoplay>
+      <source src="./media/earth.mp4" type="video/mp4">
+    </video>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">지구</p>
+      <h2>창 너머의 지구</h2>
+      <p>국제우주정거장의 창으로 구름과 바다가 지나갑니다.</p>
+    </div>
+  </section>
+
+  <section class="scene contain">
+    <img src="./media/earth.jpg" alt="바다와 구름, 대륙이 보이는 지구의 실제 사진">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">지구</p>
+      <h2>한눈에 보이는 지구</h2>
+      <p>바다와 구름, 대륙이 한 장의 사진에 담겨 있습니다.</p>
+    </div>
+  </section>
+
+  <section class="scene cover">
+    <img src="./media/moon.jpg" alt="달 표면 위로 떠 있는 지구">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">달</p>
+      <h2>달에서 본 지구</h2>
+      <p>달 표면 위로 지구가 떠 있습니다. 아폴로 11호가 찍은 사진입니다.</p>
+    </div>
+  </section>
+
+  <section class="scene contain" id="solar">
+    <img src="./media/sun.jpg" alt="표면과 가장자리 불꽃이 보이는 태양">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">태양</p>
+      <h2>태양의 표면</h2>
+      <p>태양의 표면과 가장자리에서 일어나는 불꽃이 보입니다.</p>
+    </div>
+  </section>
+
+  <section class="scene contain">
+    <img src="./media/jupiter.jpg" alt="구름 띠와 큰 폭풍이 보이는 목성">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">목성</p>
+      <h2>목성의 구름</h2>
+      <p>목성의 구름 띠와 큰 폭풍이 한 화면에 보입니다.</p>
+    </div>
+  </section>
+
+  <section class="scene contain">
+    <img src="./media/saturn.jpg" alt="고리와 작은 위성이 보이는 토성">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">토성</p>
+      <h2>토성과 고리</h2>
+      <p>토성의 고리 아래로 작은 위성이 함께 보입니다.</p>
+    </div>
+  </section>
 </main>
-<script src="./app.js?v=4"></script>
+
+<footer class="credits" id="credits">
+  <h2>사진과 영상</h2>
+  <p>이 페이지의 사진과 영상은 NASA와 국제우주정거장 승무원이 촬영한 실제 자료입니다.</p>
+  <ul>
+    <li>오로라 영상: 국제우주정거장 Expedition 57, 2018년 11월 12일</li>
+    <li>은하수 영상: 국제우주정거장 Expedition 31, 2012년 6월 24일</li>
+    <li>지구 영상: 국제우주정거장 Expedition 30, 2012년 3월 11일</li>
+    <li>오로라 사진: iss030e119777, iss029e012564</li>
+    <li>은하수 사진: iss073e0982679, iss073e0982823</li>
+    <li>지구 사진: NASA Blue Marble</li>
+    <li>달 사진: 아폴로 11호</li>
+    <li>태양 사진: NASA SDO</li>
+    <li>목성 사진: Cassini, PIA02873</li>
+    <li>토성 사진: Cassini, PIA08392</li>
+  </ul>
+</footer>
+<script src="./app.js?v=5"></script>
 </body>
 </html>
