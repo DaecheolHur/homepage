@@ -3,27 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="시각마다 바뀌는 글자 안에 하늘이 들어 있는 페이지입니다.">
+<meta name="description" content="한 시간의 하늘 안에 글자가 서 있는 페이지입니다.">
 <title>지금</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
 <main>
-  <h1 class="sr">지금</h1>
-  <p id="line">글자 안으로 들어오셨습니다.</p>
+  <p class="eyebrow">지금</p>
+  <h1 id="line">그림자가 가장 짧아지는 때입니다.</h1>
   <p id="when"></p>
-  <nav aria-label="다른 페이지">
-    <a href="https://daecheolhur.github.io/news/">소식</a>
-    <a href="https://daecheolhur.github.io/ai-chat/">대화</a>
-    <a href="https://daecheolhur.github.io/mystery/">추리</a>
-    <a href="https://daecheolhur.github.io/tools/">도구</a>
-    <a href="https://daecheolhur.github.io/jobs/">채용</a>
+  <nav class="doors" aria-label="다른 페이지">
+    <a class="door" href="https://daecheolhur.github.io/news/">
+      <span class="mark paper" aria-hidden="true"></span>
+      <span>소식</span>
+    </a>
+    <a class="door" href="https://daecheolhur.github.io/ai-chat/">
+      <span class="mark radio" aria-hidden="true"></span>
+      <span>대화</span>
+    </a>
+    <a class="door" href="https://daecheolhur.github.io/mystery/">
+      <span class="mark note" aria-hidden="true"></span>
+      <span>추리</span>
+    </a>
+    <a class="door" href="https://daecheolhur.github.io/tools/">
+      <span class="mark box" aria-hidden="true"></span>
+      <span>도구</span>
+    </a>
+    <a class="door" href="https://daecheolhur.github.io/jobs/">
+      <span class="mark letter" aria-hidden="true"></span>
+      <span>채용</span>
+    </a>
   </nav>
-  <p class="hint">빈 곳을 누르면 그 순간의 초가 떨어집니다. 글자 안의 하늘은 손을 따라 움직입니다.</p>
+  <p class="hint">고리 위의 점을 붙잡아 초를 옮겨 보세요. 손을 떼면 지금으로 돌아옵니다.</p>
 </main>
 <script src="./app.js"></script>
 </body>
